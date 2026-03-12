@@ -40,3 +40,17 @@ Beberapa elemen dalam game ini bersifat mutable, karena mutable sendiri memiliki
 4. Deck composition
     Jumlah kartu atau jenis kartu dalam deck dapat dimodifikasi tanpa mempengaruhi struktur core loop.
 Elemen-elemen di atas mutable karena hanya mempengaruhi perilaku sistem, bukan urutan fase permainan.
+
+
+Reflection
+
+Invariant sturcture dari game ini adalah urutan fase yang dikontrol oleh RunSession.
+Dalam setiap ronde permainan, sistem selalu menjalankan langkahnya secara berurutan, seperti: draw cards, calculate base score, apply infusion modifiers, dan shop phase sebelum ronde berikutnya dimulai. Urutani ni merupakan struktur utama dari gameplay dan tidak boleh diubah. Jika urutannya berubah, logika permainan berubah atau bisa juga rusak dan jadi tidak konsisten. Misalnya, jika infusion diterapkan sebelum base score dihitung, maka modifier tidak memiliki nilai dasar untuk dimodifikasi. Sama halnya dengan shop phase jika muncul sebelum proses scoring selesai, player dapat upgrade tanpa mengetahui hasil ronde yang sedang berjalan.
+
+Beberapa bagian dari sistem bersifat mutable. Contohnya scoring formula, jenis infusion, dan isi shop. Scoring formula dapat diubah dari penjumlahan nilai dan kartu menjadi sistem kombinasi kartu tertentu. Jenis infusion juga dapat ditambah, misalnya modifier baru yang memberikan bonus score atau multiplier tambahan. Shop inventory juga bisa berubah, seperti harga dan jenis item yang ditawarkan.
+Elemen-elemen di atas dianggap mutable karena perubahan pada bagian tadi tidak mengubah struktur loop permainan.
+
+Kalau mau menambah fitur baru, perubahan umumnya ada pada class tanpa mengubah RunSession. Contohnya saat mau menambah jenis infusion baru, hanya membuat implementasi baru dari interface infusion yang sudah ada. Kalau ingi merubah cara perhitungan score, perubahan tinggal dilakukan di class ScoringSystem. 
+Dengan cara ini RunSession tetap berfungsi sebagai controller dari loop permainan tanpa mengetahui detail implementasi setiap mekanik.
+
+Kalau urutan loop diubah, beberapa bagian sistem tidak akan berfungsi dengan baik. Contohnya scoring dilakukan setelah shop phase, maka reward yang diperoleh player tidak akan akurat. jaidnya, memisahkan invariant structure dan mutable mechanics sangat penting dalam perancangan. Hal ini membuat sistem lebih stabil, mudah dikembangkan, dan meminimalkan risiko bug saat ada fitur baru yang ditambah.
